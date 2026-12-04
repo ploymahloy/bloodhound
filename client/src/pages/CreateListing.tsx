@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Field, Input, Radio, Select, Textarea } from '../components';
 import { SEARCH_CATEGORY_OPTIONS } from '../lib/searchCategories';
-import './CreateListing.css';
 
 type ListingTypeValue = 'individual' | 'business';
 
@@ -95,13 +94,13 @@ export const CreateListing = () => {
 	};
 
 	return (
-		<div className='CreateListing-page'>
-			<section className='CreateListing-panel'>
-				<h1 className='CreateListing-title'>Add a listing</h1>
-				<p className='CreateListing-tagline'>Show up when people search your city.</p>
+		<div className='flex-1 max-w-[1280px] mx-auto flex flex-col px-5 pb-6'>
+			<section className='w-full max-w-lg mx-auto flex flex-col gap-2'>
+				<h1 className='m-0 text-[length:clamp(1.5rem,0.4rem_+_3.5vw,1.85rem)] font-semibold leading-[1.15] text-ink text-center'>Add a listing</h1>
+				<p className='mb-1 text-[0.95rem] leading-[1.35] text-muted text-center'>Show up when people search your city.</p>
 
-				<form className='CreateListing-form' onSubmit={event => void handleSubmit(event)} noValidate>
-					<Field label='Name' htmlFor='listing-name' error={Boolean(error && !name.trim())}>
+				<form className='flex flex-col gap-2' onSubmit={event => void handleSubmit(event)} noValidate>
+					<Field className='mb-0' label='Name' htmlFor='listing-name' error={Boolean(error && !name.trim())}>
 						<Input
 							id='listing-name'
 							name='name'
@@ -112,9 +111,9 @@ export const CreateListing = () => {
 						/>
 					</Field>
 
-					<fieldset className='CreateListing-typeField'>
-						<legend className='CreateListing-legend'>Type</legend>
-						<div className='CreateListing-typeOptions'>
+					<fieldset className='m-0 p-0 border-0'>
+						<legend className='mb-[0.35rem] px-0.5 text-[0.875rem] font-medium text-ink'>Type</legend>
+						<div className='flex flex-wrap gap-3'>
 							<Radio
 								name='type'
 								value='individual'
@@ -132,19 +131,20 @@ export const CreateListing = () => {
 						</div>
 					</fieldset>
 
-					<Field label='Category' htmlFor='listing-service'>
+					<Field className='mb-0' label='Category' htmlFor='listing-service'>
 						<Select
 							id='listing-service'
 							name='service'
 							value={service}
 							options={SEARCH_CATEGORY_OPTIONS}
 							onChange={e => setService(e.target.value)}
-							className={service ? undefined : 'CreateListing-select--empty'}
+							className={service ? undefined : 'text-faint [&_option]:text-ink'}
 							required
 						/>
 					</Field>
 
 					<Field
+						className='mb-0'
 						label='Services'
 						htmlFor='listing-services'
 						hint='Optional. Comma-separated list of services you offer.'>
@@ -157,7 +157,7 @@ export const CreateListing = () => {
 						/>
 					</Field>
 
-					<Field label='Address' htmlFor='listing-address' hint='Optional street address.'>
+					<Field className='mb-0' label='Address' htmlFor='listing-address' hint='Optional street address.'>
 						<Input
 							id='listing-address'
 							name='address'
@@ -167,7 +167,7 @@ export const CreateListing = () => {
 						/>
 					</Field>
 
-					<Field label='City' htmlFor='listing-city'>
+					<Field className='mb-0' label='City' htmlFor='listing-city'>
 						<Input
 							id='listing-city'
 							name='city'
@@ -179,7 +179,7 @@ export const CreateListing = () => {
 						/>
 					</Field>
 
-					<Field label='Phone' htmlFor='listing-phone'>
+					<Field className='mb-0' label='Phone' htmlFor='listing-phone'>
 						<Input
 							id='listing-phone'
 							name='phone'
@@ -191,7 +191,7 @@ export const CreateListing = () => {
 						/>
 					</Field>
 
-					<Field label='Promo' htmlFor='listing-promo' hint='Optional short offer or note.'>
+					<Field className='mb-0' label='Promo' htmlFor='listing-promo' hint='Optional short offer or note.'>
 						<Textarea
 							id='listing-promo'
 							name='promo'
@@ -202,12 +202,12 @@ export const CreateListing = () => {
 					</Field>
 
 					{error && (
-						<p className='CreateListing-error' role='alert'>
+						<p className='m-0 text-error text-[0.9rem]' role='alert'>
 							{error}
 						</p>
 					)}
 
-					<Button type='submit' size='lg' className='CreateListing-submit' disabled={submitting}>
+					<Button type='submit' size='lg' className='w-full mt-[0.15rem]' disabled={submitting}>
 						{submitting ? 'Creating…' : 'Create listing'}
 					</Button>
 				</form>

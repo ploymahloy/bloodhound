@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Button, Message } from '../components';
-import './Health.css';
 
 type HealthResponse = {
 	status: 'ok' | 'error';
@@ -48,15 +47,15 @@ export const Health = () => {
 	const databaseOk = data?.database === true;
 
 	return (
-		<div className='Health-page'>
-			<section className='Health-panel'>
-				<h1 className='Health-title'>Local stack check</h1>
-				<p className='Health-subtitle'>
+		<div className='flex-1 max-w-[1280px] mx-auto flex flex-col justify-center-safe px-5 pb-6'>
+			<section className='w-full max-w-md mx-auto'>
+				<h1 className='mb-2 text-[length:clamp(1.75rem,0.4rem_+_4vw,2.25rem)] font-semibold leading-[1.2] text-ink'>Local stack check</h1>
+				<p className='mb-6 text-muted leading-normal'>
 					Client → API → database connectivity for local development.
 				</p>
 
-				<ul className='Health-list' aria-live='polite'>
-					<li className='Health-item'>
+				<ul className='mb-6 flex flex-col gap-3' aria-live='polite'>
+					<li className='flex items-center justify-between gap-4 py-3 border-b border-line text-ink'>
 						<span>Client</span>
 						{clientOk ? (
 							<Message variant='success'>connected</Message>
@@ -64,20 +63,20 @@ export const Health = () => {
 							<Message variant='error'>unreachable</Message>
 						)}
 					</li>
-					<li className='Health-item'>
+					<li className='flex items-center justify-between gap-4 py-3 border-b border-line text-ink'>
 						<span>API</span>
 						{state.kind === 'loading' || state.kind === 'idle' ? (
-							<span className='Health-pending'>checking…</span>
+							<span className='text-muted'>checking…</span>
 						) : apiOk ? (
 							<Message variant='success'>connected</Message>
 						) : (
 							<Message variant='error'>unreachable</Message>
 						)}
 					</li>
-					<li className='Health-item'>
+					<li className='flex items-center justify-between gap-4 py-3 border-b border-line text-ink'>
 						<span>Database</span>
 						{state.kind === 'loading' || state.kind === 'idle' ? (
-							<span className='Health-pending'>checking…</span>
+							<span className='text-muted'>checking…</span>
 						) : databaseOk ? (
 							<Message variant='success'>connected</Message>
 						) : (
@@ -87,7 +86,7 @@ export const Health = () => {
 				</ul>
 
 				{state.kind === 'error' && (
-					<p className='Health-error' role='alert'>
+					<p className='mb-5 text-error leading-[1.4]' role='alert'>
 						{state.message}
 					</p>
 				)}

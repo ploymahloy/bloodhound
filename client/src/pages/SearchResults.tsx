@@ -15,7 +15,6 @@ import {
 	type SearchResultItem
 } from '../lib/search';
 import { SEARCH_CATEGORY_OPTIONS } from '../lib/searchCategories';
-import './SearchResults.css';
 
 const truncate = (value: string, maxLength: number) => {
 	if (value.length <= maxLength) return value;
@@ -37,13 +36,17 @@ const getResultsTitle = (q: string, city: string, usingNearYou: boolean) => {
 	return `Results for “${cityDisplay}”`;
 };
 
-const Avatar = ({ item }: { item: SearchResultItem }) => {
+const Avatar = ({ item, className }: { item: SearchResultItem; className?: string }) => {
 	const initial = item.name.charAt(0).toUpperCase();
 	return (
-		<div className={cn('uk-border', 'SearchResults-avatar')}>
+		<div
+			className={cn(
+				'w-12 h-12 min-w-12 min-h-12 rounded-full flex items-center justify-center text-[length:1.125rem] font-semibold bg-surface border border-line',
+				className
+			)}>
 			{item.avatarUrl ?
-				<img src={item.avatarUrl} alt='' decoding='async' className='SearchResults-avatarImg' />
-				: <span className='SearchResults-avatarInitial'>{initial}</span>}
+				<img src={item.avatarUrl} alt='' decoding='async' className='w-full h-full rounded-full object-cover' />
+				: <span className='text-accent'>{initial}</span>}
 		</div>
 	);
 };
@@ -176,10 +179,10 @@ export const SearchResults = () => {
 
 		let timer = 0;
 		const onScroll = () => {
-			list.classList.add('SearchResults-list--scrolling');
+			list.setAttribute('data-scrolling', '');
 			window.clearTimeout(timer);
 			timer = window.setTimeout(() => {
-				list.classList.remove('SearchResults-list--scrolling');
+				list.removeAttribute('data-scrolling');
 			}, 120);
 		};
 
@@ -187,7 +190,7 @@ export const SearchResults = () => {
 		return () => {
 			list.removeEventListener('scroll', onScroll);
 			window.clearTimeout(timer);
-			list.classList.remove('SearchResults-list--scrolling');
+			list.removeAttribute('data-scrolling');
 		};
 	}, [resultsState.kind]);
 
@@ -253,14 +256,12 @@ export const SearchResults = () => {
 
 	return (
 		<div
-			className={cn(
-				'SearchResults-page',
-				mobileView === 'list' ? 'SearchResults-page--list' : 'SearchResults-page--map'
-			)}>
+			className='group/page flex-1 min-h-0 overflow-hidden flex flex-col items-stretch'
+			data-view={mobileView}>
 			{/* Form */}
-			<form className='SearchResults-form' onSubmit={handleSubmit} noValidate>
+			<form className='flex shrink-0 flex-row items-start flex-wrap gap-3 px-8 py-6 bg-transparent max900:px-6' onSubmit={handleSubmit} noValidate>
 				<Field
-					className='SearchResults-field'
+					className='mb-0 flex-[1_1_10rem] min-w-32 max900:flex-[1_1_calc(50%_-_0.75rem)] max900:min-w-0 max480:flex-[1_1_100%]'
 					label='I need a...'
 					htmlFor='search-query'
 					srOnlyLabel
@@ -275,11 +276,11 @@ export const SearchResults = () => {
 							setQuery(e.target.value);
 							if (showEmptyError) setShowEmptyError(false);
 						}}
-						className={query ? 'SearchResults-input' : 'SearchResults-input SearchResults-select--empty'}
+						className={cn('text-[1rem] h-11', !query && 'text-faint [&_option]:text-ink')}
 					/>
 				</Field>
 
-				<Field className='SearchResults-field' label='City' htmlFor='search-city' srOnlyLabel>
+				<Field className='mb-0 flex-[1_1_10rem] min-w-32 max900:flex-[1_1_calc(50%_-_0.75rem)] max900:min-w-0 max480:flex-[1_1_100%]' label='City' htmlFor='search-city' srOnlyLabel>
 					<CityInput
 						id='search-city'
 						name='city'
@@ -289,16 +290,16 @@ export const SearchResults = () => {
 							setCityInput(value);
 							if (showEmptyError) setShowEmptyError(false);
 						}}
-						className='SearchResults-input'
+						className='text-[1rem] h-11'
 					/>
 				</Field>
 
-				<Button type='submit' size='lg' className='SearchResults-search'>
+				<Button type='submit' size='lg' className='flex-none h-11 px-6 max900:flex-auto'>
 					Search
 				</Button>
 				<Button
 					type='button'
-					className='SearchResults-toggleOption'
+					className='hidden flex-none h-11 rounded-lg bg-body text-muted cursor-pointer hover:text-on-accent max900:flex max900:items-center max900:justify-center'
 					onClick={() => setMobileView(prev => (prev === 'list' ? 'map' : 'list'))}
 					aria-label={mobileView === 'list' ? 'Show map view' : 'Show list view'}>
 					{mobileView === 'list' ?
@@ -309,30 +310,30 @@ export const SearchResults = () => {
 
 			{/* List + Map */}
 			{hasSearch && locationPending && (
-				<Text className='SearchResults-message'>Finding listings near you…</Text>
+				<Text className='w-fit mt-8 mx-auto mb-0 px-6 text-ink'>Finding listings near you…</Text>
 			)}
 
 			{hasSearch && locationUnavailable && (
-				<Text className='SearchResults-message'>
+				<Text className='w-fit mt-8 mx-auto mb-0 px-6 text-ink'>
 					Location access is needed to search nearby. Allow location or enter a city.
 				</Text>
 			)}
 
 			{hasSearch && !locationPending && !locationUnavailable && resultsState.kind === 'loading' && (
-				<Text className='SearchResults-message'>Searching…</Text>
+				<Text className='w-fit mt-8 mx-auto mb-0 px-6 text-ink'>Searching…</Text>
 			)}
 
 			{hasSearch && !locationPending && !locationUnavailable && resultsState.kind === 'error' && (
-				<Text className='SearchResults-message'>{resultsState.message}</Text>
+				<Text className='w-fit mt-8 mx-auto mb-0 px-6 text-ink'>{resultsState.message}</Text>
 			)}
 
 			{hasSearch && !locationPending && !locationUnavailable && resultsState.kind === 'ready' && (
-				<div className='SearchResults-content'>
-					<div className='SearchResults-listContainer'>
-						<h1 className='SearchResults-title'>
+				<div className='flex-1 min-h-0 overflow-hidden flex flex-row max900:flex-col-reverse'>
+					<div className='pt-2 px-8 pb-6 bg-transparent flex-[1_1_35%] min-h-0 overflow-hidden flex flex-col max900:px-6 max900:pb-4 max900:group-data-[view=map]/page:hidden'>
+						<h1 className='shrink-0 text-ink text-[length:1.25rem] mb-4'>
 							{getResultsTitle(q, city, Boolean(nearCoords))}
 						</h1>
-						<div className='SearchResults-list' ref={listRef}>
+						<div className='group/list flex-1 min-h-0 overflow-y-auto bg-transparent empty:flex-none' ref={listRef}>
 							{results.map(item => (
 								<button
 									type='button'
@@ -341,25 +342,28 @@ export const SearchResults = () => {
 										listItemRefs.current[item.id] = node;
 									}}
 									className={cn(
-										'uk-item-active',
-										'uk-border',
-										'SearchResults-listItem',
-										highlightedId === item.id && 'SearchResults-listItem--selected'
+										'relative flex gap-4 p-4 mb-3 w-full text-left cursor-pointer rounded-md bg-body',
+										'border border-line border-l-[3px] border-l-accent [contain:paint]',
+										'transition-[border-color,background-color] duration-150 ease-[ease] hover:bg-hover',
+										'focus-visible:outline-none focus-visible:border-accent focus-visible:shadow-[0_0_0_1px_var(--color-accent)]',
+										'group-data-[scrolling]/list:pointer-events-none group-data-[scrolling]/list:transition-none',
+										highlightedId === item.id &&
+											'outline-none border-accent shadow-[0_0_0_1px_var(--color-accent)] bg-hover'
 									)}
 									aria-current={highlightedId === item.id ? 'true' : undefined}
 									onClick={() => openProfile(item)}>
 									<Avatar item={item} />
-									<div className='SearchResults-listItemBody'>
-										<Text className='SearchResults-name'>{item.name}</Text>
-										<Text className='SearchResults-service'>{item.service}</Text>
+									<div className='flex-1 min-w-0'>
+										<Text className='text-[length:1rem] font-medium m-0'>{item.name}</Text>
+										<Text className='text-[0.875rem] text-muted mt-1 mb-0'>{item.service}</Text>
 									</div>
 								</button>
 							))}
 						</div>
-						{results.length === 0 && <Text className='SearchResults-message'>No results.</Text>}
+						{results.length === 0 && <Text className='w-fit mt-8 mx-auto mb-0 px-6 text-ink'>No results.</Text>}
 					</div>
 
-					<div className='SearchResults-mapContainer'>
+					<div className='relative isolate flex-[1_1_65%] min-h-0 overflow-hidden bg-[#05070a] max900:group-data-[view=list]/page:hidden'>
 						<SearchMap
 							items={results}
 							selectedId={highlightedId}
@@ -371,41 +375,43 @@ export const SearchResults = () => {
 			)}
 
 			{!hasSearch && (
-				<Text className='SearchResults-message'>Enter what you’re looking for or a city to see results.</Text>
+				<Text className='w-fit mt-8 mx-auto mb-0 px-6 text-ink'>Enter what you’re looking for or a city to see results.</Text>
 			)}
 
 			<Modal
 				isOpen={isProfileModalOpen && !!selectedProfile}
 				onClose={closeProfile}
-				title={selectedProfile ? selectedProfile.name : undefined}
-				className='SearchResults-profileModal'>
+				title={selectedProfile ? selectedProfile.name : undefined}>
 				{selectedProfile && (
-					<div className='SearchResults-profileModalContent'>
-						<div className='SearchResults-profileModalHeader'>
-							<Avatar item={selectedProfile} />
-							<div className='SearchResults-profileTitleGroup'>
-								<Text className='SearchResults-profileName'>{selectedProfile.name}</Text>
-								<Text className='SearchResults-profileType'>{selectedProfile.service}</Text>
+					<div className='flex flex-col gap-4 max900:gap-[0.875rem]'>
+						<div className='flex items-center gap-3 max600:flex-col max600:items-center'>
+							<Avatar
+								item={selectedProfile}
+								className='max600:size-20 max600:min-w-20 max600:min-h-20 max600:text-[length:1.75rem]'
+							/>
+							<div className='flex flex-col gap-0.5 max600:text-center'>
+								<Text className='font-semibold text-[length:1rem] m-0 max900:text-[length:1.05rem]'>{selectedProfile.name}</Text>
+								<Text className='text-[0.875rem] text-faint m-0 capitalize'>{selectedProfile.service}</Text>
 							</div>
 						</div>
 
-						<div className='SearchResults-profileContact'>
-							<Text className='SearchResults-profilePromoLabel'>Contact</Text>
+						<div className='flex flex-col gap-1 py-2.5 px-3 rounded-lg bg-[rgba(8,47,73,0.9)] border border-[rgba(56,189,248,0.7)] max900:p-2.5'>
+							<Text className='mb-1 text-[0.75rem] tracking-[0.05em] uppercase text-muted'>Contact</Text>
 							{selectedProfile.address && (
-								<Text className='SearchResults-profileContactLine'>
-									<span className='SearchResults-profileContactLabel'>Address:</span>
+								<Text className='flex flex-wrap gap-1 m-0 text-[0.9rem]'>
+									<span className='font-medium text-muted'>Address:</span>
 									<a
-										className='SearchResults-profileAddressMaps'
+										className='text-accent no-underline hover:underline max900:hidden'
 										href={googleMapsSearchUrl(selectedProfile.name)}
 										target='_blank'
 										rel='noopener noreferrer'>
 										{selectedProfile.address}
 									</a>
-									<span className='SearchResults-profileAddressMobile'>
+									<span className='hidden flex-wrap items-center gap-2 max900:inline-flex'>
 										<span>{selectedProfile.address}</span>
 										<button
 											type='button'
-											className='SearchResults-profileAddressCopy'
+											className='font-inherit border-0 p-0 bg-transparent text-accent text-[length:0.9rem] cursor-pointer underline'
 											onClick={() => {
 												if (selectedProfile.address) {
 													copyAddress(selectedProfile.address, selectedProfile.city);
@@ -416,9 +422,9 @@ export const SearchResults = () => {
 									</span>
 								</Text>
 							)}
-							<Text className='SearchResults-profileContactLine'>
-								<span className='SearchResults-profileContactLabel'>Phone:</span>
-								<a href={`tel:${selectedProfile.phone}`} className='SearchResults-profileContactLink'>
+							<Text className='flex flex-wrap gap-1 m-0 text-[0.9rem]'>
+								<span className='font-medium text-muted'>Phone:</span>
+								<a href={`tel:${selectedProfile.phone}`} className='text-accent no-underline hover:underline'>
 									{selectedProfile.phone}
 								</a>
 							</Text>

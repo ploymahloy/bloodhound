@@ -1,4 +1,5 @@
 import { cn } from '../lib/cn'
+import { controlBase } from './controlStyles'
 
 export interface SelectOption {
   value: string
@@ -33,7 +34,7 @@ export const Select = ({
   return (
     <select
       ref={ref}
-      className={cn('uk-select', className)}
+      className={cn(controlBase, 'cursor-pointer appearance-none select-chevron pr-8', className)}
       {...props}
     >
       {items.map(({ value, label, disabled }) => (

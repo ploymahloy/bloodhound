@@ -1,4 +1,5 @@
 import { cn } from '../lib/cn'
+import { controlBase, controlError, controlSuccess } from './controlStyles'
 
 export type TextareaState = 'default' | 'success' | 'error'
 
@@ -10,8 +11,8 @@ export interface TextareaProps
 
 const stateClass: Record<TextareaState, string> = {
   default: '',
-  success: 'uk-input--success',
-  error: 'uk-input--error',
+  success: controlSuccess,
+  error: controlError,
 }
 
 export const Textarea = ({
@@ -23,7 +24,7 @@ export const Textarea = ({
   return (
     <textarea
       ref={ref}
-      className={cn('uk-textarea', stateClass[state], className)}
+      className={cn(controlBase, 'min-h-[100px] resize-y', stateClass[state], className)}
       {...props}
     />
   )

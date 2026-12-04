@@ -15,8 +15,9 @@ export const ItemActive = ({
   return (
     <div
       className={cn(
-        'uk-item-active',
-        active && 'is-active',
+        'relative pl-[calc(0.75rem+3px)] border-l-[3px] border-l-transparent',
+        'transition-[border-color,background-color] duration-150 ease-[ease] hover:bg-hover',
+        active && 'border-l-accent bg-hover',
         className
       )}
       {...props}

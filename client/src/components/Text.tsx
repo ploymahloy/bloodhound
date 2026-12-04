@@ -13,7 +13,7 @@ export const Text = ({
 }: TextProps) => {
   return (
     <p
-      className={cn(disabled && 'text-disabled', className)}
+      className={cn(disabled && 'text-faint cursor-not-allowed', className)}
       {...props}
     >
       {children}

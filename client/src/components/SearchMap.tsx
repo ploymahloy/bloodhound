@@ -5,7 +5,6 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 import { US_FALLBACK_CENTER } from '../lib/search';
 import { searchMapStyle } from './searchMapStyle';
-import './SearchMap.css';
 
 setWorkerUrl(workerUrl);
 
@@ -35,13 +34,21 @@ const prefersReducedMotion = () => {
 
 const moveDuration = () => (prefersReducedMotion() ? 0 : 500);
 
+const PIN_CLASS = 'group block p-0 border-0 bg-transparent cursor-pointer leading-[0]';
+const PIN_DOT_CLASS =
+	'block size-4 rounded-full bg-accent shadow-[0_0_0_2px_var(--color-body),0_0_8px_var(--color-accent)] ' +
+	'group-data-[selected]:size-[22px] ' +
+	'group-data-[selected]:shadow-[0_0_0_3px_var(--color-body),0_0_12px_var(--color-accent)]';
+
 const createPinElement = (item: SearchMapItem, onSelect: (item: SearchMapItem) => void) => {
 	const button = document.createElement('button');
 	button.type = 'button';
-	button.className = 'SearchMap-pin';
+	button.className = PIN_CLASS;
 	button.title = item.name;
 	button.setAttribute('aria-label', item.name);
-	button.innerHTML = '<span class="SearchMap-pinDot"></span>';
+	const dot = document.createElement('span');
+	dot.className = PIN_DOT_CLASS;
+	button.appendChild(dot);
 	button.addEventListener('click', event => {
 		event.stopPropagation();
 		onSelect(item);
@@ -133,7 +140,7 @@ export const SearchMap = ({ items, selectedId, fallbackCenter = US_FALLBACK_CENT
 			} else {
 				marker.setLngLat([item.longitude, item.latitude]);
 			}
-			marker.getElement().classList.toggle('SearchMap-pin--selected', item.id === selectedId);
+			marker.getElement().toggleAttribute('data-selected', item.id === selectedId);
 		}
 	}, [map, items, selectedId]);
 
@@ -148,8 +155,8 @@ export const SearchMap = ({ items, selectedId, fallbackCenter = US_FALLBACK_CENT
 	}, [map, selectedId, items]);
 
 	return (
-		<div className='SearchMap'>
-			<div ref={containerRef} className='SearchMap-canvas' />
+		<div className='absolute inset-0'>
+			<div ref={containerRef} className='SearchMap-canvas w-full h-full' />
 		</div>
 	);
 };

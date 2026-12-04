@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { cn } from '../lib/cn'
 import { fetchCitySuggestions, MIN_CITY_SUGGEST_LENGTH } from '../lib/placeSuggest'
 import { Input, type InputProps } from './Input'
-import './CityInput.css'
 
 const DEBOUNCE_MS = 150
 
@@ -107,7 +106,7 @@ export const CityInput = ({
     showList && activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined
 
   return (
-    <div className='CityInput'>
+    <div className='relative w-full'>
       <Input
         {...props}
         id={id}
@@ -137,7 +136,7 @@ export const CityInput = ({
         onKeyDown={handleKeyDown}
       />
       {showList && (
-        <ul id={listboxId} role='listbox' className='CityInput-list'>
+        <ul id={listboxId} role='listbox' className='absolute top-[calc(100%+4px)] left-0 right-0 z-20 m-0 p-1 max-h-64 overflow-y-auto bg-surface border border-line rounded-md shadow-[0_8px_24px_rgba(0,0,0,0.45)]'>
           {suggestions.map((suggestion, index) => (
             <li
               key={suggestion}
@@ -145,8 +144,8 @@ export const CityInput = ({
               role='option'
               aria-selected={index === activeIndex}
               className={cn(
-                'CityInput-option',
-                index === activeIndex && 'CityInput-option--active'
+                'px-3 py-2 text-[0.9375rem] text-ink rounded-sm cursor-pointer',
+                index === activeIndex && 'bg-hover'
               )}
               // mousedown fires before the input's blur, so the click is not lost.
               onMouseDown={e => {

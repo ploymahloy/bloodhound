@@ -1,4 +1,5 @@
 import { cn } from '../lib/cn'
+import { checkControlClass, labelClass } from './controlStyles'
 
 export interface CheckboxProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -15,12 +16,12 @@ export const Checkbox = ({
 }: CheckboxProps) => {
   const inputId = id ?? `checkbox-${Math.random().toString(36).slice(2)}`
   return (
-    <label className="uk-label" htmlFor={inputId}>
+    <label className={labelClass} htmlFor={inputId}>
       <input
         ref={ref}
         id={inputId}
         type="checkbox"
-        className={cn('uk-checkbox', className)}
+        className={cn(checkControlClass, className)}
         {...props}
       />
       {label != null && <span>{label}</span>}

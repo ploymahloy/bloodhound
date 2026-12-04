@@ -21,10 +21,10 @@ export const Field = ({
   ...props
 }: FieldProps) => {
   return (
-    <div className={cn('uk-field', className)} {...props}>
+    <div className={cn('mb-4', className)} {...props}>
       {label != null && (
         <label
-          className={cn('uk-field__label', srOnlyLabel && 'uk-sr-only')}
+          className={srOnlyLabel ? 'sr-only' : 'block mb-1 text-[0.875rem] font-medium text-ink'}
           htmlFor={htmlFor}
         >
           {label}
@@ -33,10 +33,7 @@ export const Field = ({
       {children}
       {hint != null && (
         <span
-          className={cn(
-            'uk-field__hint',
-            error && 'uk-message--error'
-          )}
+          className={cn('mt-1 text-[0.8125rem]', error ? 'text-error' : 'text-faint')}
         >
           {hint}
         </span>

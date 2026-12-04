@@ -1,4 +1,5 @@
 import { cn } from '../lib/cn'
+import { controlBase, controlError, controlSuccess } from './controlStyles'
 
 export type InputState = 'default' | 'success' | 'error'
 
@@ -10,8 +11,8 @@ export interface InputProps
 
 const stateClass: Record<InputState, string> = {
   default: '',
-  success: 'uk-input--success',
-  error: 'uk-input--error',
+  success: controlSuccess,
+  error: controlError,
 }
 
 export const Input = ({
@@ -23,7 +24,7 @@ export const Input = ({
   return (
     <input
       ref={ref}
-      className={cn('uk-input', stateClass[state], className)}
+      className={cn(controlBase, stateClass[state], className)}
       {...props}
     />
   )

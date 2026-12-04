@@ -1,6 +1,8 @@
+import { twMerge } from 'tailwind-merge'
+
 /**
- * Simple classNames helper for conditional classes.
+ * Joins conditional classes and resolves Tailwind conflicts so the last class wins.
  */
 export const cn = (...classes: (string | undefined | false | null)[]): string => {
-  return classes.filter(Boolean).join(' ')
+  return twMerge(classes.filter(Boolean).join(' '))
 }

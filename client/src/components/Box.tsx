@@ -6,7 +6,7 @@ export interface BoxProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const Box = ({ className, children, ...props }: BoxProps) => {
   return (
-    <div className={cn('uk-border', className)} {...props}>
+    <div className={cn('border border-line', className)} {...props}>
       {children}
     </div>
   )

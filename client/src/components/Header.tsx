@@ -6,7 +6,7 @@ export interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
 
 export const Header = ({ className, children, ...props }: HeaderProps) => {
   return (
-    <header className={cn('uk-header', className)} {...props}>
+    <header className={cn('bg-surface', className)} {...props}>
       {children}
     </header>
   )

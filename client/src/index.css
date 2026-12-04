@@ -1,0 +1,249 @@
+/**
+ * Theme — Dark theme with cyan accent
+ * Palette: Body #0A0A0A | Surface #1A1A1A | Borders #2D2D2D | Accent #00E5FF | Text #F5F5F5
+ */
+
+@import 'tailwindcss';
+
+/* Keep hover styles active on touch devices, matching the previous plain :hover rules. */
+@custom-variant hover (&:hover);
+
+/*
+ * Inclusive viewport breakpoints used by the layouts. Declared widest to narrowest
+ * so the narrower rule wins when several apply. `sm:` (640px) is Tailwind's default.
+ */
+@custom-variant max900 (@media (max-width: 900px));
+@custom-variant max600 (@media (max-width: 600px));
+@custom-variant max480 (@media (max-width: 480px));
+@custom-variant min960 (@media (min-width: 960px));
+
+/* ==========================================================================
+   1. DESIGN TOKENS
+   ========================================================================== */
+
+@theme {
+	/* Layout & Surfaces */
+	--color-body: #0a0a0a;
+	--color-surface: #1a1a1a;
+	--color-line: #2d2d2d;
+	--color-hover: #2d2d2d;
+
+	/* Typography */
+	--color-ink: #f5f5f5;
+	--color-muted: #888888;
+	--color-faint: #555555;
+
+	/* Accent */
+	--color-accent: #00e5ff;
+	--color-accent-hover: #4dedff;
+	--color-on-accent: #0a0a0a;
+
+	/* Feedback */
+	--color-success: #00ffad;
+	--color-error: #ff5252;
+
+	/* Brand typeface (loaded in index.html) */
+	--font-display: 'Alfa Slab One', 'Impact', 'Rockwell Extra Bold', 'Arial Black', serif;
+
+	--animate-word-in: word-in 0.45s ease;
+
+	@keyframes word-in {
+		from {
+			opacity: 0;
+			transform: translateY(0.4em);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+}
+
+/* Select chevron */
+@utility select-chevron {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23F5F5F5' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.75rem center;
+}
+
+/* ==========================================================================
+   2. BASE
+   ========================================================================== */
+
+@layer base {
+	body {
+		margin: 0;
+		padding: 0;
+		background-color: var(--color-body);
+		color: var(--color-ink);
+		font-family:
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			Roboto,
+			'Helvetica Neue',
+			Arial,
+			sans-serif;
+		font-size: 16px;
+		line-height: 1.5;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	body::before {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		background-image: url('/topo.svg');
+		background-size: cover;
+		background-position: center;
+		background-repeat: no-repeat;
+		opacity: 0.06;
+	}
+
+	#root {
+		position: relative;
+		z-index: 0;
+	}
+
+	/* Form controls keep their native font metrics (Preflight resets them to inherit). */
+	button,
+	input,
+	select,
+	textarea {
+		font: revert;
+	}
+
+	button {
+		appearance: auto;
+		color: revert;
+		padding: revert;
+	}
+
+	input,
+	select,
+	textarea {
+		font-family: inherit;
+	}
+
+	option {
+		padding: revert;
+	}
+
+	.font-inherit {
+		font: inherit;
+	}
+
+	/* Scrollbar (WebKit) */
+	::-webkit-scrollbar {
+		width: 8px;
+		height: 8px;
+	}
+
+	::-webkit-scrollbar-track {
+		background: var(--color-body);
+	}
+
+	::-webkit-scrollbar-thumb {
+		background: var(--color-line);
+		border-radius: 4px;
+	}
+
+	::-webkit-scrollbar-thumb:hover,
+	::-webkit-scrollbar-thumb:active {
+		background: var(--color-accent);
+	}
+
+	/* Scrollbar (Firefox) */
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-line) var(--color-body);
+	}
+
+	*:hover {
+		scrollbar-color: var(--color-accent) var(--color-body);
+	}
+
+	/* Typography */
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		margin: 0 0 0.5em;
+		color: var(--color-ink);
+		font-weight: 600;
+		line-height: 1.25;
+	}
+
+	h1 {
+		font-size: 2rem;
+	}
+	h2 {
+		font-size: 1.5rem;
+	}
+	h3 {
+		font-size: 1.25rem;
+	}
+	h4 {
+		font-size: 1.125rem;
+	}
+	h5 {
+		font-size: 1rem;
+	}
+	h6 {
+		font-size: 0.875rem;
+	}
+
+	p {
+		margin: 0 0 1em;
+		color: var(--color-ink);
+	}
+
+	/* Links */
+	a {
+		color: var(--color-accent);
+		text-decoration: none;
+		transition: text-decoration 0.15s ease;
+	}
+
+	a:hover {
+		text-decoration: underline;
+	}
+
+	a:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+}
+
+/* Lock page scroll while the nav drawer is open. */
+body:has([data-nav-open]) {
+	overflow: hidden;
+}
+
+/* ==========================================================================
+   3. MAPLIBRE OVERRIDES (third-party DOM, unlayered to outrank maplibre-gl.css)
+   ========================================================================== */
+
+.SearchMap-canvas {
+	background: #0a0a0a;
+	font-family: inherit;
+}
+
+.SearchMap-canvas.maplibregl-map {
+	background: #0a0a0a;
+	font-family: inherit;
+}
+
+.SearchMap-canvas .maplibregl-ctrl-attrib {
+	background: rgba(10, 10, 10, 0.72);
+	color: var(--color-faint);
+}
+
+.SearchMap-canvas .maplibregl-ctrl-attrib a {
+	color: var(--color-accent);
+}

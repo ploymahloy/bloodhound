@@ -1,4 +1,5 @@
 import { cn } from '../lib/cn'
+import { checkControlClass, labelClass } from './controlStyles'
 
 export interface RadioProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -16,12 +17,12 @@ export const Radio = ({
   const inputId =
     id ?? `radio-${Math.random().toString(36).slice(2)}`
   return (
-    <label className="uk-label" htmlFor={inputId}>
+    <label className={labelClass} htmlFor={inputId}>
       <input
         ref={ref}
         id={inputId}
         type="radio"
-        className={cn('uk-radio', className)}
+        className={cn(checkControlClass, 'rounded-full', className)}
         {...props}
       />
       {label != null && <span>{label}</span>}

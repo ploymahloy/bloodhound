@@ -9,8 +9,8 @@ export interface MessageProps {
 }
 
 const variantClass: Record<MessageVariant, string> = {
-  success: 'uk-message--success',
-  error: 'uk-message--error',
+  success: 'text-success',
+  error: 'text-error',
 }
 
 export const Message = ({

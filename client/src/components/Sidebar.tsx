@@ -6,7 +6,7 @@ export interface SidebarProps extends React.HTMLAttributes<HTMLElement> {
 
 export const Sidebar = ({ className, children, ...props }: SidebarProps) => {
   return (
-    <aside className={cn('uk-sidebar', className)} {...props}>
+    <aside className={cn('bg-surface min-w-60', className)} {...props}>
       {children}
     </aside>
   )
