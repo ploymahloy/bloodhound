@@ -1,5 +1,4 @@
-import { ListingType, Prisma } from "../generated/prisma/client";
-import { prisma } from "./prisma";
+import { db } from "./prisma";
 
 export const DEFAULT_NEAR_RADIUS_MILES = 25;
 
@@ -70,14 +69,14 @@ const matchesNear = (item: SearchResultItem, near: SearchNear | undefined) => {
   return distanceMiles(near, item) <= radius;
 };
 
-const toResult = (
-  listing: Prisma.ListingGetPayload<Record<string, never>>
-): SearchResultItem => ({
+type ListingRow = Awaited<ReturnType<(typeof db.orm.public.Listing)["all"]>>[number];
+
+const toResult = (listing: ListingRow): SearchResultItem => ({
   id: listing.id,
   name: listing.name,
-  type: listing.type === ListingType.BUSINESS ? "business" : "individual",
+  type: listing.type === "BUSINESS" ? "business" : "individual",
   service: listing.service,
-  services: listing.services,
+  services: (listing.services ?? []).filter((service): service is string => service !== null),
   address: listing.address ?? undefined,
   city: listing.city,
   phone: listing.phone,
@@ -96,7 +95,7 @@ export const searchListings = async (query: SearchQuery): Promise<SearchResultIt
   const city = query.city?.trim() ?? "";
   if (!q && !city) return [];
 
-  const listings = await prisma.listing.findMany();
+  const listings = await db.orm.public.Listing.all();
   const items = listings.map(toResult);
   const useNear = !city && query.near;
 

@@ -1,7 +1,6 @@
-import { ListingType } from "../generated/prisma/client";
 import { isSearchCategory } from "./categories";
 import { geocodePlace } from "./geocode";
-import { prisma } from "./prisma";
+import { db } from "./prisma";
 import type { SearchResultItem } from "./search";
 
 export type CreateListingInput = {
@@ -45,9 +44,9 @@ const parseServices = (value: unknown, fallbackService: string): string[] => {
 const toPublicListing = (listing: {
   id: string;
   name: string;
-  type: ListingType;
+  type: "BUSINESS" | "INDIVIDUAL";
   service: string;
-  services: string[];
+  services: readonly (string | null)[] | null;
   address: string | null;
   city: string;
   phone: string;
@@ -58,9 +57,9 @@ const toPublicListing = (listing: {
 }): SearchResultItem => ({
   id: listing.id,
   name: listing.name,
-  type: listing.type === ListingType.BUSINESS ? "business" : "individual",
+  type: listing.type === "BUSINESS" ? "business" : "individual",
   service: listing.service,
-  services: listing.services,
+  services: (listing.services ?? []).filter((service): service is string => service !== null),
   address: listing.address ?? undefined,
   city: listing.city,
   phone: listing.phone,
@@ -101,21 +100,19 @@ export const createListingForUser = async (
     return { ok: false, error: "Could not find that location" };
   }
 
-  const listing = await prisma.listing.create({
-    data: {
-      name,
-      type: typeRaw === "business" ? ListingType.BUSINESS : ListingType.INDIVIDUAL,
-      service,
-      services,
-      address,
-      city,
-      phone,
-      promo,
-      latitude: coords.latitude,
-      longitude: coords.longitude,
-      claimed: true,
-      ownerId,
-    },
+  const listing = await db.orm.public.Listing.create({
+    name,
+    type: typeRaw === "business" ? "BUSINESS" : "INDIVIDUAL",
+    service,
+    services,
+    address,
+    city,
+    phone,
+    promo,
+    latitude: coords.latitude,
+    longitude: coords.longitude,
+    claimed: true,
+    ownerId,
   });
 
   return { ok: true, listing: toPublicListing(listing) };

@@ -1,4 +1,4 @@
-import { prisma } from "../prisma";
+import { db } from "../prisma";
 import type { SessionUser } from "./types";
 
 const toSessionUser = (user: {
@@ -27,7 +27,7 @@ const uniqueUsername = async (email: string) => {
   let suffix = 0;
 
   while (true) {
-    const existing = await prisma.user.findUnique({ where: { username: candidate } });
+    const existing = await db.orm.public.User.where({ username: candidate }).select("id").first();
     if (!existing) return candidate;
     suffix += 1;
     candidate = `${base}_${suffix}`.slice(0, 32);
@@ -35,16 +35,9 @@ const uniqueUsername = async (email: string) => {
 };
 
 export const findUserById = async (id: string): Promise<SessionUser | null> => {
-  const user = await prisma.user.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      email: true,
-      username: true,
-      firstName: true,
-      lastName: true,
-    },
-  });
+  const user = await db.orm.public.User.whereUnique({ id })
+    .select("id", "email", "username", "firstName", "lastName")
+    .first();
   return user ? toSessionUser(user) : null;
 };
 
@@ -54,87 +47,45 @@ export const findOrCreateGoogleUser = async (profile: {
   firstName?: string | null;
   lastName?: string | null;
 }): Promise<SessionUser> => {
-  const existingByGoogle = await prisma.user.findUnique({
-    where: { googleId: profile.googleId },
-    select: {
-      id: true,
-      email: true,
-      username: true,
-      firstName: true,
-      lastName: true,
-    },
-  });
+  const existingByGoogle = await db.orm.public.User.where({ googleId: profile.googleId })
+    .select("id", "email", "username", "firstName", "lastName")
+    .first();
   if (existingByGoogle) {
-    const updated = await prisma.user.update({
-      where: { id: existingByGoogle.id },
-      data: {
-        lastActiveAt: new Date(),
-        firstName: profile.firstName ?? existingByGoogle.firstName,
-        lastName: profile.lastName ?? existingByGoogle.lastName,
-      },
-      select: {
-        id: true,
-        email: true,
-        username: true,
-        firstName: true,
-        lastName: true,
-      },
+    const updated = await db.orm.public.User.whereUnique({ id: existingByGoogle.id }).update({
+      lastActiveAt: new Date(),
+      firstName: profile.firstName ?? existingByGoogle.firstName,
+      lastName: profile.lastName ?? existingByGoogle.lastName,
     });
+    if (!updated) throw new Error("User not found");
     return toSessionUser(updated);
   }
 
-  const existingByEmail = await prisma.user.findUnique({
-    where: { email: profile.email },
-    select: {
-      id: true,
-      email: true,
-      username: true,
-      firstName: true,
-      lastName: true,
-      googleId: true,
-    },
-  });
+  const existingByEmail = await db.orm.public.User.where({ email: profile.email })
+    .select("id", "email", "username", "firstName", "lastName", "googleId")
+    .first();
 
   if (existingByEmail) {
-    const linked = await prisma.user.update({
-      where: { id: existingByEmail.id },
-      data: {
-        googleId: profile.googleId,
-        lastActiveAt: new Date(),
-        emailVerifiedAt: new Date(),
-        firstName: profile.firstName ?? existingByEmail.firstName,
-        lastName: profile.lastName ?? existingByEmail.lastName,
-      },
-      select: {
-        id: true,
-        email: true,
-        username: true,
-        firstName: true,
-        lastName: true,
-      },
+    const linked = await db.orm.public.User.whereUnique({ id: existingByEmail.id }).update({
+      googleId: profile.googleId,
+      lastActiveAt: new Date(),
+      emailVerifiedAt: new Date(),
+      firstName: profile.firstName ?? existingByEmail.firstName,
+      lastName: profile.lastName ?? existingByEmail.lastName,
     });
+    if (!linked) throw new Error("User not found");
     return toSessionUser(linked);
   }
 
   const username = await uniqueUsername(profile.email);
-  const created = await prisma.user.create({
-    data: {
-      email: profile.email,
-      username,
-      googleId: profile.googleId,
-      passwordHash: null,
-      firstName: profile.firstName ?? null,
-      lastName: profile.lastName ?? null,
-      emailVerifiedAt: new Date(),
-      lastActiveAt: new Date(),
-    },
-    select: {
-      id: true,
-      email: true,
-      username: true,
-      firstName: true,
-      lastName: true,
-    },
+  const created = await db.orm.public.User.create({
+    email: profile.email,
+    username,
+    googleId: profile.googleId,
+    passwordHash: null,
+    firstName: profile.firstName ?? null,
+    lastName: profile.lastName ?? null,
+    emailVerifiedAt: new Date(),
+    lastActiveAt: new Date(),
   });
 
   return toSessionUser(created);

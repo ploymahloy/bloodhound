@@ -1,7 +1,7 @@
 import './env';
 import express, { Application, NextFunction, Request, Response } from 'express';
 import passport from 'passport';
-import { prisma } from './lib/prisma';
+import { db } from './lib/prisma';
 import { searchListings, type SearchNear } from './lib/search';
 import { configurePassport, toPublicUser } from './lib/auth/passport';
 import { requireAuth } from './lib/auth/requireAuth';
@@ -29,7 +29,7 @@ app.get('/', (_, res: Response) => {
 
 app.get('/api/health', async (_req: Request, res: Response) => {
 	try {
-		await prisma.$queryRaw`SELECT 1`;
+		await db.query(db.raw.sql`SELECT 1 AS ok`.returnsRow({ ok: "pg/int4@1" }).build());
 		res.status(200).json({
 			status: 'ok',
 			client: true,

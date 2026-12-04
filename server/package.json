@@ -7,23 +7,27 @@
   "scripts": {
     "start": "node dist/server.js",
     "dev": "nodemon --watch 'src/**' --ext 'ts,json' --ignore 'src/**/*.spec.ts' --exec 'ts-node src/server.ts'",
-    "build": "prisma generate && tsc",
-    "db:seed": "prisma db seed"
+    "build": "prisma contract emit && tsc",
+    "db:seed": "ts-node prisma/seed.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@prisma/adapter-pg": "^7.4.2",
-    "@prisma/client": "^7.4.2",
+    "@prisma/orm-family-sql": "8.0.0-rc.28",
+    "@prisma/orm-framework": "8.0.0-rc.28",
+    "@prisma/orm-postgres": "8.0.0-rc.28",
+    "@prisma/orm-target-postgres": "8.0.0-rc.28",
+    "@prisma/orm-toolchain": "8.0.0-rc.28",
     "connect-pg-simple": "^10.0.0",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "express-session": "^1.19.0",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
-    "pg": "^8.19.0",
+    "pg": "8.22.0",
+    "temporal-polyfill": "^1.0.9",
     "trng-crypto": "^1.0.4"
   },
   "devDependencies": {
@@ -33,10 +37,11 @@
     "@types/node": "^25.3.3",
     "@types/passport": "^1.0.17",
     "@types/passport-google-oauth20": "^2.0.17",
-    "@types/pg": "^8.18.0",
+    "@types/pg": "8.20.0",
     "nodemon": "^3.1.14",
-    "prisma": "^7.4.2",
+    "prisma": "8.0.0-rc.39",
     "ts-node": "^10.9.2",
+    "tsx": "4.23.15",
     "typescript": "^5.9.3"
   }
 }

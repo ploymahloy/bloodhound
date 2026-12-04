@@ -1,12 +1,7 @@
 import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { ListingType, PrismaClient } from "../src/generated/prisma/client";
+import { db } from "../src/lib/prisma";
 
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({
-    connectionString: process.env.DATABASE_URL,
-  }),
-});
+type ListingKind = "BUSINESS" | "INDIVIDUAL";
 
 const listingId = (n: number) =>
   `00000000-0000-4000-8000-${n.toString().padStart(12, "0")}`;
@@ -14,7 +9,7 @@ const listingId = (n: number) =>
 type SeedListing = {
   id: string;
   name: string;
-  type: ListingType;
+  type: ListingKind;
   service: string;
   services: string[];
   address?: string;
@@ -29,7 +24,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(1),
     name: "Riverside Sound Studio",
-    type: ListingType.BUSINESS,
+    type: "BUSINESS",
     service: "Recording Studio",
     services: ["Full-band tracking", "Mixing & mastering", "Podcast production"],
     address: "124 Main St, Suite 200, Nashville, TN",
@@ -42,7 +37,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(2),
     name: "Alex Chen",
-    type: ListingType.INDIVIDUAL,
+    type: "INDIVIDUAL",
     service: "Trumpet Player",
     services: ["Session recording", "Live performance", "Private lessons"],
     city: "Nashville",
@@ -54,7 +49,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(3),
     name: "Downtown Music Co.",
-    type: ListingType.BUSINESS,
+    type: "BUSINESS",
     service: "Music Store",
     services: ["Instrument sales", "Repairs & maintenance", "Accessory shop"],
     address: "88 Oak Avenue, Nashville, TN",
@@ -67,7 +62,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(4),
     name: "Jordan Blake",
-    type: ListingType.INDIVIDUAL,
+    type: "INDIVIDUAL",
     service: "Drummer",
     services: ["Live gigs", "Studio sessions", "Touring"],
     city: "Austin",
@@ -79,7 +74,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(5),
     name: "Maya Ortiz",
-    type: ListingType.INDIVIDUAL,
+    type: "INDIVIDUAL",
     service: "Guitarist",
     services: ["Session recording", "Live performance", "Songwriting"],
     city: "Los Angeles",
@@ -91,7 +86,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(6),
     name: "Chris Navarro",
-    type: ListingType.INDIVIDUAL,
+    type: "INDIVIDUAL",
     service: "Bassist",
     services: ["Jazz combos", "Studio tracking", "Broadway pit work"],
     city: "New York",
@@ -102,7 +97,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(7),
     name: "Delilah Reed",
-    type: ListingType.INDIVIDUAL,
+    type: "INDIVIDUAL",
     service: "Pianist",
     services: ["Jazz piano", "Wedding ceremonies", "Private lessons"],
     city: "New Orleans",
@@ -114,7 +109,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(8),
     name: "Sam Okonkwo",
-    type: ListingType.INDIVIDUAL,
+    type: "INDIVIDUAL",
     service: "Keyboardist",
     services: ["Synth programming", "Live keys", "Production"],
     city: "Chicago",
@@ -125,7 +120,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(9),
     name: "Amelia Hart",
-    type: ListingType.INDIVIDUAL,
+    type: "INDIVIDUAL",
     service: "Vocalist",
     services: ["Studio vocals", "Choir directing", "Commercial jingles"],
     city: "London",
@@ -137,7 +132,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(10),
     name: "Lukas Weber",
-    type: ListingType.INDIVIDUAL,
+    type: "INDIVIDUAL",
     service: "Saxophonist",
     services: ["Jazz ensembles", "Session work", "Workshops"],
     city: "Berlin",
@@ -148,7 +143,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(11),
     name: "Yuki Tanaka",
-    type: ListingType.INDIVIDUAL,
+    type: "INDIVIDUAL",
     service: "Violinist",
     services: ["Classical performance", "Film scoring", "Chamber music"],
     city: "Tokyo",
@@ -160,7 +155,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(12),
     name: "Priya Sharma",
-    type: ListingType.INDIVIDUAL,
+    type: "INDIVIDUAL",
     service: "Guitar Teacher",
     services: ["Beginner lessons", "Fingerstyle coaching", "Exam prep"],
     city: "Toronto",
@@ -172,7 +167,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(13),
     name: "Harbour String & Fret",
-    type: ListingType.BUSINESS,
+    type: "BUSINESS",
     service: "Repair Shop",
     services: ["Guitar setups", "Fretwork", "Electronics repair"],
     address: "42 Flinders Lane, Melbourne VIC",
@@ -185,7 +180,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(14),
     name: "The Crown Room",
-    type: ListingType.BUSINESS,
+    type: "BUSINESS",
     service: "Venue",
     services: ["Live music nights", "Private hire", "Artist residencies"],
     address: "17 Camden High St, London",
@@ -198,7 +193,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(15),
     name: "Pacific Circuit Tours",
-    type: ListingType.BUSINESS,
+    type: "BUSINESS",
     service: "Tour",
     services: ["Tour routing", "Crew booking", "Venue advances"],
     address: "9000 Sunset Blvd, Suite 410, Los Angeles, CA",
@@ -211,7 +206,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(16),
     name: "Brooklyn Rehearsal Loft",
-    type: ListingType.BUSINESS,
+    type: "BUSINESS",
     service: "Practice Space",
     services: ["Hourly rooms", "Backline rental", "Demo tracking"],
     address: "210 Kent Ave, Brooklyn, NY",
@@ -224,7 +219,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(17),
     name: "Kreuzberg Analog Rooms",
-    type: ListingType.BUSINESS,
+    type: "BUSINESS",
     service: "Recording Studio",
     services: ["Analog tracking", "Mixing", "Vinyl mastering"],
     address: "Oranienstraße 45, Berlin",
@@ -237,7 +232,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(18),
     name: "Shibuya Tone House",
-    type: ListingType.BUSINESS,
+    type: "BUSINESS",
     service: "Music Store",
     services: ["Instrument sales", "Import gear", "Accessory shop"],
     address: "1-22-7 Jinnan, Shibuya, Tokyo",
@@ -250,7 +245,7 @@ const listings: SeedListing[] = [
   {
     id: listingId(19),
     name: "Marcus Hill",
-    type: ListingType.INDIVIDUAL,
+    type: "INDIVIDUAL",
     service: "Drummer",
     services: ["Country sessions", "Live worship", "Teaching"],
     city: "Nashville",
@@ -276,20 +271,19 @@ async function main() {
       claimed: true,
     };
 
-    await prisma.listing.upsert({
-      where: { id: listing.id },
-      update: data,
+    await db.orm.public.Listing.upsert({
       create: { id: listing.id, ...data },
+      update: data,
     });
   }
 }
 
 main()
   .then(async () => {
-    await prisma.$disconnect();
+    await db.close();
   })
   .catch(async (error) => {
     console.error(error);
-    await prisma.$disconnect();
+    await db.close();
     process.exit(1);
   });

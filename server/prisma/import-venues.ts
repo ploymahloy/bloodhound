@@ -1,15 +1,8 @@
 import "dotenv/config";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { ListingType, PrismaClient } from "../src/generated/prisma/client";
 import { geocodePlace } from "../src/lib/geocode";
-
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({
-    connectionString: process.env.DATABASE_URL,
-  }),
-});
+import { db } from "../src/lib/prisma";
 
 /** Stable id that cannot collide with seed rows (`…-8000-…`). */
 const venueId = (name: string, address: string, city: string) => {
@@ -136,7 +129,7 @@ async function main() {
     const id = venueId(name, address ?? "", city);
     const data = {
       name,
-      type: ListingType.BUSINESS,
+      type: "BUSINESS" as const,
       service: "Venue",
       services: parseServices(record),
       address,
@@ -150,10 +143,9 @@ async function main() {
       ownerId: null,
     };
 
-    await prisma.listing.upsert({
-      where: { id },
-      update: data,
+    await db.orm.public.Listing.upsert({
       create: { id, ...data },
+      update: data,
     });
     imported += 1;
   }
@@ -165,10 +157,10 @@ async function main() {
 
 main()
   .then(async () => {
-    await prisma.$disconnect();
+    await db.close();
   })
   .catch(async (error) => {
     console.error(error);
-    await prisma.$disconnect();
+    await db.close();
     process.exit(1);
   });
